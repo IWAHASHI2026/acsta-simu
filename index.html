@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>アクリルスタンドシミュレーター</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== スタート画面 ===== -->
+  <div id="screen-start" class="screen active">
+    <header class="header">
+      <h1 class="header__title">アクリルスタンドシミュレーター</h1>
+    </header>
+    <main class="start">
+      <section class="start__size-select">
+        <h2 class="start__label">サイズを選択</h2>
+        <div class="size-buttons">
+          <button class="size-btn" data-size="S" data-px="400">
+            <span class="size-btn__label">S</span>
+            <span class="size-btn__desc">100mm</span>
+          </button>
+          <button class="size-btn active" data-size="M" data-px="600">
+            <span class="size-btn__label">M</span>
+            <span class="size-btn__desc">150mm</span>
+          </button>
+          <button class="size-btn" data-size="L" data-px="800">
+            <span class="size-btn__label">L</span>
+            <span class="size-btn__desc">200mm</span>
+          </button>
+        </div>
+      </section>
+      <section class="start__upload">
+        <div id="drop-zone" class="drop-zone">
+          <svg class="drop-zone__icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-zone__text">ここに画像をドラッグ＆ドロップ</p>
+          <p class="drop-zone__sub">または</p>
+          <label class="drop-zone__btn">
+            クリックして選択
+            <input type="file" id="file-input" accept="image/jpeg,image/png" hidden>
+          </label>
+          <p class="drop-zone__note">JPG / PNG（最大 10MB）</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== 編集画面 ===== -->
+  <div id="screen-edit" class="screen">
+    <header class="header">
+      <button id="btn-back-start" class="header__nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        戻る
+      </button>
+      <h1 class="header__title">編集</h1>
+      <button id="btn-to-preview" class="header__nav-btn header__nav-btn--primary">
+        プレビュー
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </header>
+    <div class="editor">
+      <aside class="toolbar" id="toolbar">
+        <div class="toolbar__section">
+          <h3 class="toolbar__heading">ツール</h3>
+          <div class="toolbar__buttons">
+            <button id="btn-eraser" class="tool-btn active" title="消しゴム">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L14.6 1.6c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L12 20"/>
+                <path d="M6 12l6 6"/>
+              </svg>
+              <span>消しゴム</span>
+            </button>
+            <button id="btn-restore" class="tool-btn" title="復元">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>復元</span>
+            </button>
+          </div>
+        </div>
+        <div class="toolbar__section">
+          <h3 class="toolbar__heading">ブラシサイズ</h3>
+          <div class="brush-size-control">
+            <input type="range" id="brush-size" min="5" max="100" value="20" class="brush-slider">
+            <div class="brush-size-labels">
+              <span>5</span>
+              <span id="brush-size-value">20</span>
+              <span>100</span>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar__section">
+          <button id="btn-reset" class="reset-btn">リセット</button>
+        </div>
+      </aside>
+      <div class="canvas-area" id="canvas-area">
+        <div class="canvas-container" id="canvas-container">
+          <canvas id="canvas-original" class="editor-canvas canvas-original"></canvas>
+          <canvas id="canvas-edit" class="editor-canvas"></canvas>
+          <canvas id="canvas-cursor" class="editor-canvas cursor-canvas"></canvas>
+        </div>
+        <div class="base-area" id="base-area">
+          <div class="base-handle" id="base-handle">
+            <div class="base-handle__claw"></div>
+            <div class="base-handle__body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== プレビュー画面 ===== -->
+  <div id="screen-preview" class="screen">
+    <header class="header">
+      <button id="btn-back-edit" class="header__nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        編集に戻る
+      </button>
+      <h1 class="header__title">仕上がりプレビュー</h1>
+      <div></div>
+    </header>
+    <main class="preview">
+      <div class="preview__canvas-wrap">
+        <canvas id="canvas-preview"></canvas>
+      </div>
+      <div class="preview__actions">
+        <button id="btn-download" class="action-btn action-btn--primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          ダウンロード (PNG)
+        </button>
+        <button id="btn-back-edit2" class="action-btn">
+          編集に戻る
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
